@@ -1,0 +1,66 @@
+{
+  "name": "Sales Error Alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "80651cb3-323b-4ac8-8354-2915e157b033",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Workflow {{ $json.workflow.name }} failed: {{ $json.execution.error.message }}\n{{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7fc1b90d-cce2-4d17-9d9c-5fefebe0a678",
+      "name": "Discord",
+      "webhookId": "cb2e4014-8555-47e8-a03d-031e35bbd013",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "YrgjU4OXNJLmC2Ye",
+          "name": "Discord Webhook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8245938e-3f0d-4a1d-a091-5c2197cc5d20",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "S17ZACOrcif7VzgY",
+  "tags": []
+}

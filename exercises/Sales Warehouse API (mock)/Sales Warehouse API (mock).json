@@ -1,0 +1,108 @@
+{
+  "name": "Sales Warehouse API (mock)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "sales-orders",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ed660e46-938e-419e-babf-f33f4f9afa20",
+      "name": "Webhook",
+      "webhookId": "d6d7975b-3795-43c8-bba6-920f39b3825b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(json_agg(json_build_object(\n         'orderID',      order_id,\n         'customerID',   customer_id,\n         'employeeName', employee_name,\n         'orderPrice',   order_price,\n         'orderStatus',  order_status,\n         'orderDate',    order_date\n       ) ORDER BY order_id), '[]'::json) AS orders\nFROM orders\nWHERE order_date >= now() - make_interval(days => $1::int);",
+        "options": {
+          "queryReplacement": "={{ Math.min(Number($json.query.days) || 7, 90) }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "73a5c60a-fd64-4ae0-9af4-5c6c3f22787b",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.orders) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d6121144-1834-46cd-b1d3-b339f249efab",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "S17ZACOrcif7VzgY",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "3cfc5217-af61-4c95-a2bc-8e1792c84efe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "CkxNhgZN8Ux1Emoq",
+  "tags": []
+}

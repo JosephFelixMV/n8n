@@ -1,0 +1,150 @@
+{
+  "name": "Weather Log",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -32
+      ],
+      "id": "755eadc4-5151-4cc3-a115-8741982fa480",
+      "name": "Every day at 8 AM"
+    },
+    {
+      "parameters": {
+        "url": "https://mockingbird.n8n.io/v1/weather/berlin",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        96,
+        -32
+      ],
+      "id": "969df688-ad65-49bc-b28c-bcd91592e678",
+      "name": "Get Berlin weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "499e9b71-bc2f-4ffb-a1ae-2a4920995045",
+              "name": "report",
+              "value": "=The temperature in {{ $json.city }} is {{ $json.temp_c }}. It's currently {{ $json.condition }}.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "677fd415-6196-4869-b9ea-d2fb6a80e74f",
+      "name": "Add weather report"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "1yk8QW3kIeXBfSia",
+          "mode": "list",
+          "cachedResultName": "weather log",
+          "cachedResultUrl": "/projects/FqgxpxUgmu2rSRxH/datatables/1yk8QW3kIeXBfSia"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "report"
+          ],
+          "schema": [
+            {
+              "id": "report",
+              "displayName": "report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        -32
+      ],
+      "id": "183a5f61-6c4d-4b31-98b0-8a0b799e1bca",
+      "name": "save weather log"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every day at 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Get Berlin weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Berlin weather": {
+      "main": [
+        [
+          {
+            "node": "Add weather report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add weather report": {
+      "main": [
+        [
+          {
+            "node": "save weather log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "735161ab-7860-45b8-ab33-d15c6e51615d",
+  "meta": {
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "lqwGAvAsQpxQl6rz",
+  "tags": []
+}

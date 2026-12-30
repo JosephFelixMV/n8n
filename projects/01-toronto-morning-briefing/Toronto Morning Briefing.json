@@ -1,0 +1,503 @@
+{
+  "name": "Toronto Morning Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6424cc69-41db-4440-8512-a4867b3edbd1",
+      "name": "Every day at 7 AM"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.open-meteo.com/v1/forecast?latitude=43.65&longitude=-79.38&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_min,rain_sum,snowfall_sum,precipitation_probability_max,wind_gusts_10m_max&timezone=America/Toronto&forecast_days=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0e79513f-e0d1-47a8-9008-68a7b71bd533",
+      "name": "Toronto Forecast",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "209d9ed3-9f9d-4342-92fb-5edda6c25222",
+              "name": "date",
+              "value": "={{ $json.daily.time[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "9cde4891-eb86-4a90-9022-a72475313b98",
+              "name": "high_c",
+              "value": "={{ $json.daily.temperature_2m_max[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "93065ae3-dc44-4ef3-b817-33b7b226116c",
+              "name": "low_c",
+              "value": "={{ $json.daily.temperature_2m_min[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "1c7a3608-c0ef-4d9d-b2bb-4edf2f652da3",
+              "name": "feels_like_low_c",
+              "value": "={{ $json.daily.apparent_temperature_min[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "61d208cc-ac95-49a9-a846-87ed6f9da1f4",
+              "name": "rain_mm",
+              "value": "={{ $json.daily.rain_sum[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "642ae237-ff3d-4ea4-8d3b-3203b8199f12",
+              "name": "snow_cm",
+              "value": "={{ $json.daily.snowfall_sum[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "4c5a8be5-2fdd-4786-bd2b-518e8313b314",
+              "name": "precip_chance",
+              "value": "={{ $json.daily.precipitation_probability_max[0] }}",
+              "type": "number"
+            },
+            {
+              "id": "01b04a1b-7887-4786-8742-774778dcecf0",
+              "name": "wind_gust_kmh",
+              "value": "={{ $json.daily.wind_gusts_10m_max[0] }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "49170729-a5b5-4254-9e19-b90e218a1663",
+      "name": "Pick key numbers"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f836f8ff-a298-4724-bdd5-0f2c2cb2cb93",
+              "name": "alerts",
+              "value": "={{ [   $json.snow_cm >= 2 ? 'Snow: ' + $json.snow_cm + ' cm' : null,   $json.rain_mm >= 5 ? 'Rain: ' + $json.rain_mm + ' mm' : null,   $json.feels_like_low_c <= -15 ? 'Extreme cold: feels like ' + $json.feels_like_low_c + '°C' : null,   $json.wind_gust_kmh >= 60 ? 'Strong wind: gusts of ' + $json.wind_gust_kmh + ' km/h' : null ].filter(Boolean) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "29b93254-f809-47ad-ab67-4e67c03d40fb",
+      "name": "Check Alert Rules"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1802994e-b635-44bc-ad97-acbb17e83e58",
+              "leftValue": "={{ $json.alerts.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "571b9cd1-3e3a-4518-9962-bcb229a5424b",
+      "name": "Any alerts?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5521565-e6bc-41e6-bbf7-5193304b3865",
+              "name": "message",
+              "value": "=No weather alerts for Toronto today. High {{ $json.high_c }}°C, low {{ $json.low_c }}°C, feels like {{ $json.feels_like_low_c }}°C at the coldest.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        96
+      ],
+      "id": "369c2594-a212-4625-9c38-85eba9fa129a",
+      "name": "Write Quiet Day Message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c7b3e51-1f99-4edd-a9ed-87603ce16013",
+              "name": "message",
+              "value": "=Toronto weather alert for {{ $json.date }}. {{ $json.alerts.join(', ') }}. High {{ $json.high_c }}°C, low {{ $json.low_c }}°C.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "e71db3b7-4da4-4a93-999c-6f9e6b758ff9",
+      "name": "Write Alert Message"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Rewrite this weather alert as a friendly morning message for someone in Toronto.\n\nRules:\n- No more than 2 sentences and 40 words.\n- Mention every alert, and keep all numbers exactly as given.\n- Add one practical tip, such as what to wear or leaving early.\n- Do not add any weather details that are not in the alert.\n- Reply with the message only.\n\nAlert: {{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "1695ac26-1014-4999-bacc-b65d46a5060d",
+      "name": "Claude writes alert",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "anthropicApi": {
+          "id": "VCuEeeiwX4CKXyqG",
+          "name": "Anthropic account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f01e5ac5-5b5d-4082-bb6a-d175da7b9a6f",
+              "name": "message",
+              "value": "={{ ($json.content || []).find(b => b.type === 'text')?.text?.trim() || $('Write Alert Message').first().json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "3d6eb1fa-e2c3-4455-9462-e7b1a9224db8",
+              "name": "written_by",
+              "value": "={{ ($json.content || []).find(b => b.type === 'text')?.text?.trim() ? 'Claude' : 'Backup' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1920,
+        -96
+      ],
+      "id": "85d655ec-824f-4d16-a31f-0ff42073a531",
+      "name": "Choose final message"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        96
+      ],
+      "id": "a3820d3c-d30c-40f8-b639-894530b231a3",
+      "name": "Send to Discord",
+      "webhookId": "69495472-a79d-4238-833f-2ede8849b6b5",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "YrgjU4OXNJLmC2Ye",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5a4bfca9-32ac-4620-8342-b62ca8a95fbc",
+              "leftValue": "={{ !!$json.daily?.time?.[0] && ['temperature_2m_max','temperature_2m_min','apparent_temperature_min','rain_sum','snowfall_sum','wind_gusts_10m_max'].every(k => typeof $json.daily?.[k]?.[0] === 'number') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8402f504-0ed9-499a-b4e2-a052700172dd",
+      "name": "Forecast complete?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b9f36c5b-041d-4595-9bce-c4f5725edccd",
+              "name": "message",
+              "value": "Toronto's forecast is unavailable this morning, so I can't check for weather alerts. Please check another source.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        272
+      ],
+      "id": "9af2cd62-dfc2-4faa-8290-ba8b8b20d38c",
+      "name": "Write Unavailable Message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every day at 7 AM": {
+      "main": [
+        [
+          {
+            "node": "Toronto Forecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toronto Forecast": {
+      "main": [
+        [
+          {
+            "node": "Forecast complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick key numbers": {
+      "main": [
+        [
+          {
+            "node": "Check Alert Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Alert Rules": {
+      "main": [
+        [
+          {
+            "node": "Any alerts?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any alerts?": {
+      "main": [
+        [
+          {
+            "node": "Write Alert Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Quiet Day Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Alert Message": {
+      "main": [
+        [
+          {
+            "node": "Claude writes alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude writes alert": {
+      "main": [
+        [
+          {
+            "node": "Choose final message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose final message": {
+      "main": [
+        [
+          {
+            "node": "Send to Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Quiet Day Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forecast complete?": {
+      "main": [
+        [
+          {
+            "node": "Pick key numbers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Unavailable Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Unavailable Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e875f722-b403-4498-b628-b1b358c7b1cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "X2go15dVWnl3wuk2",
+  "tags": []
+}

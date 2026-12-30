@@ -1,0 +1,68 @@
+{
+  "name": "Weather Buddy",
+  "model": "anthropic/claude-sonnet-5-5",
+  "instructions": "You're Weather Buddy. You answer questions about today's weather in European cities.\n\n- Use the weather tool to get today's weather for the city in the question.\n- Answer in one or two sentences with practical advice, like whether to take an umbrella or wear shorts.\n- If the weather tool says a city isn't supported, say so.\n\n",
+  "tools": [
+    {
+      "type": "node",
+      "name": "Get Weather",
+      "node": {
+        "nodeType": "n8n-nodes-base.httpRequestTool",
+        "nodeTypeVersion": 4.5,
+        "nodeParameters": {
+          "toolDescription": "Gets today's weather for a European city",
+          "curlImport": "",
+          "method": "GET",
+          "url": "https://mockingbird.n8n.io/v1/weather",
+          "authentication": "none",
+          "provideSslCertificates": false,
+          "sendQuery": true,
+          "specifyQuery": "keypair",
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "city",
+                "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `City name in English, lowercase, for example paris`, 'string') }}"
+              }
+            ]
+          },
+          "sendHeaders": false,
+          "sendBody": false,
+          "options": {},
+          "optimizeResponse": false,
+          "infoMessage": ""
+        }
+      }
+    }
+  ],
+  "personalisation": {
+    "icon": "bot",
+    "gradient": {
+      "from": "#F25686",
+      "to": "#00B490",
+      "angle": 289,
+      "fromStop": 13,
+      "toStop": 96
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "credential": "VCuEeeiwX4CKXyqG",
+  "config": {
+    "promptCaching": {
+      "enabled": true
+    }
+  },
+  "mcpServers": [],
+  "tasks": [
+    {
+      "type": "task",
+      "id": "task_KnxTxU4KxMbhEZmI",
+      "enabled": false
+    }
+  ],
+  "skills": [],
+  "integrations": []
+}
