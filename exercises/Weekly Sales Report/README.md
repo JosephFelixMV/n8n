@@ -14,7 +14,29 @@ So I rebuilt it end to end with my own pieces, all running locally in Docker:
 - **My own mock API:** an n8n workflow that serves those orders over HTTP and only answers callers with the right API key.
 - **The report workflow itself:** this calls my API the same way the original called n8n's practice API.
 
-Then I went past the original course with a set of level-ups:
+## The problem and the value
+
+| | Before | After |
+| --- | --- | --- |
+| **Weekly numbers** | Someone pulls orders from the warehouse by hand every Monday and adds them up | The report arrives in Discord at 9 AM with booked, processing and top-seller figures, with no manual work |
+| **Orders to review** | Managers have no single list of orders still in processing | Processing orders are saved to a review table, with no duplicates however often it runs |
+| **Trust in the list** | Closed orders stay on the review list, so managers chase deals already won | Booked orders drop off the list on every run (level-up 5) |
+| **Failures** | A broken Monday run fails silently, and nobody notices until someone asks for the numbers | Any failed run posts an alert with a link to the failed execution |
+| **Quiet weeks** | A week with no booked orders sends nothing, which looks like a failure | Every week gets a report, even an empty one |
+| **Hitting the quarter** | Nobody knows if the team is on pace until the quarter is nearly over | A weekly pulse check shows pace against target, the projected finish, stalled orders and one recommended action (level-up 6) |
+
+**Who it's for:** sales managers, who need a quick Monday read on the week and the quarter, and a short list of what to chase.
+
+**Product decisions I made:**
+
+- **A report that never goes quiet.** People stop trusting a silent report. An empty week still posts, and a broken run raises an alert, so silence never means "unknown".
+- **Idempotent writes.** Re-running the workflow, by hand or after a failure, must never create duplicate review rows.
+- **Numbers in code, judgment from AI.** Claude never calculates anything. Code works out every figure and the on-track status, and Claude only turns them into a verdict and an action. If Claude is unavailable, the report still goes out with a plain verdict.
+- **Leaving out what doesn't earn its place.** I skipped the order simulator (level-up 4). It only generates fake activity, and fixed sample data gives a repeatable demo.
+
+## Level-ups
+
+I went past the original course with a set of level-ups:
 
 | Level-up | What changed | Status |
 | --- | --- | --- |
@@ -22,9 +44,9 @@ Then I went past the original course with a set of level-ups:
 | 1. Error alerts | A `Sales Error Alert` workflow posts any failed run to Discord with a link to it | Done |
 | 2. Report every week | The summary is fed straight from the API call, so a week with no booked orders, or no orders at all, still gets a report | Done |
 | 3. A real report | Money formatted as CAD, processing totals and the top seller by booked value | Done |
-| 4. Order simulator | A daily workflow that adds new orders, so the numbers change each week | Next |
-| 5. Clean up stale rows | Remove processing rows once their order is booked | Planned |
-| 6. Claude headline | Claude writes one summary sentence, with a fallback if the call fails | Planned |
+| 4. Order simulator | A daily workflow that generates fake orders | Skipped: it only fakes activity, and fixed data gives a repeatable demo |
+| 5. Clean up stale rows | Remove processing rows once their order is booked, so the review list stays accurate | Next |
+| 6. Quarter pulse check | Pace against the quarterly target, projected finish, momentum, stalled orders by rep, and a short verdict from Claude with a fallback | Planned |
 
 ## How it works
 
