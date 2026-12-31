@@ -2,7 +2,9 @@
 
 Every Monday at 9 AM (Toronto time), an n8n workflow pulls the last 7 days of sales orders from an API, saves orders still in processing to Postgres for the sales managers, and posts a report to Discord. The report opens with a short verdict written by Claude, then shows the quarter against its target, a forecast from open CRM deals, and the week's totals. If any run fails, a separate workflow posts an alert.
 
-![Sales Weekly Report workflow in n8n](screenshots/canvas-level-7.png)
+![Demo: the workflow runs, the CRM deals load, and the finished report appears in Discord](demo.gif)
+
+*A live run, shortened. [Watch the 37-second version](demo.mp4), which also shows the target, the orders and the calculations. I recorded it a day after the screenshots, so some figures differ slightly: the report counts one more day of the quarter.*
 
 ## About this project
 
@@ -74,6 +76,8 @@ I went past the original course with a set of level-ups:
 | 7. CRM forecast | Open deals from a mock CRM, weighted by their chance of closing and kept separate from sold orders | Done |
 
 ## How it works
+
+![Sales Weekly Report workflow in n8n](screenshots/canvas-level-7.png)
 
 ```mermaid
 flowchart LR
@@ -167,9 +171,9 @@ I kept the review list and its cleanup here because keeping a copy in sync is a 
 
 **[See the demo in screenshots](DEMO.md)**: how the report grew from one line to a full quarter check, and how it copes when something fails.
 
-![Discord message from the first version of the workflow](<screenshots/discord message.png>)
+For comparison, this is all the first version posted:
 
-*The first version's message. The current one is shown in text above.* A demo recording of the first version is in [demo.mp4](demo.mp4).
+![Discord message from the first version of the workflow](<screenshots/discord message.png>)
 
 ## What I practised
 
