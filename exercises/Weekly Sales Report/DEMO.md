@@ -1,6 +1,6 @@
 # Weekly Sales Report: demo in screenshots
 
-A two-minute look at the report in action: how it grew from one line to a full quarter check, and what happens when orders move or something fails. All data is sample data. To see it running, [watch the 37-second demo](demo.mp4). For the full background, see the [README](README.md).
+A two-minute look at the report in action: how it grew from one line to a full quarter check, and what happens when orders move or something fails. All data is sample data. To see it running, [watch the 44-second demo](demo.mp4). For the full background, see the [README](README.md).
 
 ## 1. The first version
 
