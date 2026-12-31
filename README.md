@@ -20,9 +20,9 @@ Built by following n8n's tutorials and courses.
 | --- | --- |
 | [Weather Log](exercises/weather-log/) | A scheduled workflow: call an API, format the result, save it to a table |
 | [Weather Buddy](<exercises/weather buddy/>) | An AI agent that chooses when to look up the weather, checked against its instructions |
-| [Weekly Sales Report](<exercises/Weekly Sales Report/>) | n8n's retired Level 1 course, rebuilt with my own mock database and API in Docker: an authenticated API, Postgres upserts, a weekly Discord summary and error alerts |
+| [Weekly Sales Report](<exercises/Weekly Sales Report/>) | n8n's retired Level 1 course, rebuilt with my own mock database and APIs in Docker, then extended step by step: a quarterly target check, a CRM forecast, a verdict written by Claude, backups for when a source fails, and error alerts |
 
-The Weekly Sales Report uses three workflows, each in its own folder: [the report](<exercises/Weekly Sales Report/>), [the mock API](<exercises/Sales Warehouse API (mock)/>) and [the error alert](<exercises/Sales Error Alert/>). The report's README covers all three.
+The Weekly Sales Report uses four workflows, all in its [workflows folder](<exercises/Weekly Sales Report/workflows/>). For a quick look at what it does, see its [demo in screenshots](<exercises/Weekly Sales Report/DEMO.md>).
 
 ## Run it locally
 
@@ -42,9 +42,9 @@ The exported workflows contain no API keys, so importing one doesn't connect to 
 | Toronto Morning Briefing | An Anthropic API key and a Discord webhook |
 | Weather Buddy | An Anthropic API key |
 | Weather Log | Nothing |
-| Weekly Sales Report | A Discord webhook. The database runs in the same Docker setup |
+| Weekly Sales Report | A Discord webhook and an Anthropic API key. The database runs in the same Docker setup |
 
-Anthropic bills API use to the key's owner. The Toronto briefing calls Claude only on alert days, which keeps that cost low. To use a different AI provider, swap the model or AI step for that provider's.
+Anthropic bills API use to the key's owner. The Toronto briefing calls Claude only on alert days and the sales report calls it once a week, which keeps that cost low. To use a different AI provider, swap the model or AI step for that provider's.
 
 `clean.js` is a helper that prepares exported workflows for sharing. It removes owner details and test data, and skips any workflow that appears to contain a key.
 

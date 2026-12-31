@@ -1,5 +1,5 @@
 {
-  "name": "Sales Weekly Report",
+  "name": "Sales Weekly Report (level 3, archive)",
   "nodes": [
     {
       "parameters": {
@@ -331,7 +331,7 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",

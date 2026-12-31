@@ -1,0 +1,619 @@
+{
+  "name": "Sales Weekly Report",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/sales-orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9182063b-1767-45f0-9ef6-0747a4fe7163",
+      "name": "Fetch Orders",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ccf94647-1561-405f-ad04-56d71fb04c88",
+              "leftValue": "={{ $json.orderStatus }}",
+              "rightValue": "processing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        464,
+        -80
+      ],
+      "id": "4e75a63c-90d8-4158-b466-04e23283bf14",
+      "name": "Processing?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d89eba7b-3d97-4c86-ba1a-4d6ff4ab0cab",
+              "name": "order_id",
+              "value": "={{ $json.orderID }}",
+              "type": "number"
+            },
+            {
+              "id": "93a55798-3064-4ce4-ad0e-d718911f678c",
+              "name": "employee_name",
+              "value": "={{ $json.employeeName }}",
+              "type": "string"
+            },
+            {
+              "id": "3621a17d-aa2b-4481-aa27-eaac91bf239a",
+              "name": "order_price",
+              "value": "={{ $json.orderPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "82cee18d-f5b8-4a22-b0c9-adfb5321f1ba",
+              "name": "synced_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "dce1fab2-daa6-4388-bf44-0964f1d6208d",
+      "name": "Pick Fields"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "processing_orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "order_id"
+          ],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employee_name",
+              "displayName": "employee_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "order_price",
+              "displayName": "order_price",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "synced_at",
+              "displayName": "synced_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "ddfe5bf1-f716-44c9-809f-3266a1c33118",
+      "name": "Save processing orders",
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        144
+      ],
+      "id": "340f24f1-7810-4dcd-bfce-669542b12808",
+      "name": "Discord",
+      "webhookId": "2ee218f0-b093-4e9a-bac3-0f474381c3fc",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "YrgjU4OXNJLmC2Ye",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4e9ae2c7-59f3-4f12-9f37-6a87a514bfff",
+      "name": "Every Monday at 9 am"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ],
+      "id": "f67101d1-4df1-46b5-b160-0fa700a9d1d5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs once with every order from the API (or one empty item in a week with no orders)\nconst orders = $input.all().map(item => item.json).filter(o => o.orderStatus);\n\nconst booked = orders.filter(o => o.orderStatus === 'booked');\nconst processing = orders.filter(o => o.orderStatus === 'processing');\n\nconst total = list => Math.round(list.reduce((sum, o) => sum + Number(o.orderPrice), 0) * 100) / 100;\nconst money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);\n\n// Top seller by booked value\nconst bySeller = {};\nfor (const o of booked) {\n  bySeller[o.employeeName] = (bySeller[o.employeeName] || 0) + Number(o.orderPrice);\n}\nconst [topName, topValue] = Object.entries(bySeller).sort((a, b) => b[1] - a[1])[0] || ['nobody yet', 0];\n\nconst bookedSum = total(booked);\nconst processingSum = total(processing);\n\nconst report = [\n  '**Weekly sales report** (last 7 days)',\n  `Booked: ${booked.length} orders, ${money(bookedSum)}`,\n  `Processing: ${processing.length} orders, ${money(processingSum)}`,\n  `Top seller: ${topName} (${money(topValue)})`,\n].join('\\n');\n\nreturn [{ json: {\n  bookedCount: booked.length, bookedSum,\n  processingCount: processing.length, processingSum,\n  topSeller: topName, topSellerValue: Math.round(topValue * 100) / 100,\n  report,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        144
+      ],
+      "id": "17ea10e2-c400-4fae-a9c9-4c73529c8248",
+      "name": "Weekly Summary"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM processing_orders p\nUSING orders o\nWHERE o.order_id = p.order_id\n  AND o.order_status = 'booked'\nRETURNING p.order_id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        448,
+        352
+      ],
+      "id": "c7a1a2e9-04f4-4c4e-8b5d-2648c8caf029",
+      "name": "Remove booked rows",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT period_name, period_start, target,\n       (current_date - period_start) + 1 AS days_in,\n       (period_end - period_start) + 1   AS total_days\nFROM sales_targets\nWHERE current_date BETWEEN period_start AND period_end\nORDER BY period_start DESC\nLIMIT 1;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        688,
+        144
+      ],
+      "id": "f0cc1bbc-8eb9-403c-86c8-cbafcf7bd7dc",
+      "name": "Get target",
+      "executeOnce": false,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pulse check: every number in the report is worked out here, in code.\n// Claude only gets these results to write the verdict. It does no maths.\n//\n// Definitions: \"booked\" = sold and on the books. \"processing\" = sold, not on the books yet.\n// \"Sold\" is both together. Leads and quotes are not in this data.\nconst target = $('Get target').first().json;           // the current quarter, or {} if none\nconst orders = $input.all().map(i => i.json).filter(o => o.orderStatus);\nconst weekly = $('Weekly Summary').first().json;        // last 7 days, from the base workflow\n\nconst DAY = 86400000;\nconst now = Date.now();\nconst round = n => Math.round(n * 100) / 100;\nconst money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);\nconst pct = n => `${Math.round(n * 100)}%`;\nconst sum = list => round(list.reduce((s, o) => s + Number(o.orderPrice), 0));\nconst ageDays = o => (now - new Date(o.orderDate).getTime()) / DAY;\n\n// No current quarter in sales_targets: send the weekly report on its own\nif (!target.period_name) {\n  return [{ json: { hasTarget: false, pulse: '', fallbackVerdict: 'No sales target is set for this period.', weeklyReport: weekly.report } }];\n}\n\nconst start = new Date(target.period_start).getTime();\nconst totalDays = Number(target.total_days);\nconst daysElapsed = Number(target.days_in);\nconst goal = Number(target.target);\n\nconst inQuarter = orders.filter(o => new Date(o.orderDate).getTime() >= start);\nconst booked = inQuarter.filter(o => o.orderStatus === 'booked');\nconst processing = inQuarter.filter(o => o.orderStatus === 'processing');\nconst sold = [...booked, ...processing];\n\n// Quarter to date, and where the current pace ends up\nconst bookedToDate = sum(booked);\nconst processingValue = sum(processing);\nconst soldToDate = sum(sold);\nconst weeksElapsed = daysElapsed / 7;\nconst weeksLeft = Math.max((totalDays - daysElapsed) / 7, 0);\nconst weeklyAverage = round(soldToDate / weeksElapsed);\nconst projected = round(weeklyAverage * totalDays / 7);\nconst leftToSell = round(Math.max(goal - soldToDate, 0));\nconst neededPerWeek = weeksLeft > 0 ? round(leftToSell / weeksLeft) : leftToSell;\nconst projectedShare = projected / goal;\nconst status = projectedShare >= 1 ? 'On track' : projectedShare >= 0.9 ? 'At risk' : 'Behind';\n\n// Momentum: sales made this week against the four weeks before it\nconst soldInWeek = w => sum(sold.filter(o => ageDays(o) >= w * 7 && ageDays(o) < (w + 1) * 7));\nconst thisWeek = soldInWeek(0);\nconst priorWeeks = [1, 2, 3, 4].map(soldInWeek);\nconst fourWeekAverage = round(priorWeeks.reduce((a, b) => a + b, 0) / 4);\nconst momentum = fourWeekAverage > 0 ? round((thisWeek - fourWeekAverage) / fourWeekAverage) : 0;\n\n// Processing risk: sold orders that have waited more than a week to reach the books\nconst stuck = processing.filter(o => ageDays(o) > 7);\nconst stuckBySeller = {};\nfor (const o of stuck) stuckBySeller[o.employeeName] = (stuckBySeller[o.employeeName] || 0) + Number(o.orderPrice);\nconst [stuckTopName, stuckTopValue] = Object.entries(stuckBySeller).sort((a, b) => b[1] - a[1])[0] || ['nobody', 0];\n\nconst facts = {\n  quarter: target.period_name,\n  week: `${Math.ceil(weeksElapsed)} of ${Math.round(totalDays / 7)}`,\n  status,\n  target: money(goal),\n  soldToDate: money(soldToDate),\n  soldShareOfTarget: pct(soldToDate / goal),\n  shareOfQuarterGone: pct(daysElapsed / totalDays),\n  onTheBooks: money(bookedToDate),\n  stillProcessing: money(processingValue),\n  stillProcessingOrders: processing.length,\n  projectedFinish: money(projected),\n  projectedShareOfTarget: pct(projectedShare),\n  neededPerWeek: money(neededPerWeek),\n  averagePerWeekSoFar: money(weeklyAverage),\n  weeksLeft: Math.round(weeksLeft),\n  soldThisWeek: money(thisWeek),\n  fourWeekAverage: money(fourWeekAverage),\n  thisWeekVsFourWeekAverage: `${momentum >= 0 ? '+' : ''}${pct(momentum)}`,\n  stuckOrders: stuck.length,\n  stuckValue: money(sum(stuck)),\n  stuckMostlyWith: stuck.length ? `${stuckTopName}, who has ${stuck.filter(o => o.employeeName === stuckTopName).length} of the ${stuck.length} stuck orders, worth ${money(stuckTopValue)} in total` : 'nobody',\n};\n\nconst pulse = [\n  `**Quarter pulse:** ${facts.quarter}, week ${facts.week}. **${status}**`,\n  `Sold ${facts.soldToDate} of ${facts.target} (${facts.soldShareOfTarget}), with ${facts.shareOfQuarterGone} of the quarter gone`,\n  `On the books: ${facts.onTheBooks}. Still processing: ${facts.stillProcessing} (${processing.length} orders)`,\n  `At this pace: ${facts.projectedFinish} (${facts.projectedShareOfTarget} of target), if every order finishes processing`,\n  `Needed: ${facts.neededPerWeek} a week for ${facts.weeksLeft} weeks, vs ${facts.averagePerWeekSoFar} so far`,\n  `Sold this week vs 4-week average: ${facts.thisWeekVsFourWeekAverage}`,\n  `Stuck in processing over 7 days: ${stuck.length} orders, ${facts.stuckValue}, most with ${stuckTopName} (${money(stuckTopValue)})`,\n].join('\\n');\n\n// Used if Claude is unavailable\nconst fallbackVerdict = `${status}: projected ${facts.projectedFinish} against a ${facts.target} target, with ${facts.stillProcessing} still to process.`;\n\nreturn [{ json: { hasTarget: true, ...facts, numbers: { goal, soldToDate, projected, daysLeft: totalDays - daysElapsed }, facts: JSON.stringify(facts, null, 2), pulse, fallbackVerdict, weeklyReport: weekly.report } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "39321ac7-35f7-467f-8916-b27fd8802056",
+      "name": "Pulse check"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "claude-haiku-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You write the opening lines of a weekly sales pulse check for sales managers.\nThese figures for the quarter are already calculated:\n\n{{ $json.facts }}\n\nWhat the terms mean:\n- \"Sold\" is booked plus processing. Booked orders are on the books. Processing orders are already sold but not on the books yet, so never call them leads, pipeline or deals to win.\n- The \"crm\" figures, if present, are possible sales. Never describe them as sold. The projected finish and sold plus weighted deals are two separate views, so never add them together.\n\nWrite 2 or 3 short sentences:\n1. The verdict, using the status exactly as given.\n2. The biggest reason or risk behind it, from the figures.\n3. One specific action for this week, such as which orders, deal or person to follow up with.\n\nRules: use only the figures and names above, copied exactly. Do not calculate, estimate or round any new numbers. Keep each number with the person or orders it belongs to. No headings, lists or greetings."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        144
+      ],
+      "id": "9ef6dcdd-84ba-4f01-a7cc-9857f786996c",
+      "name": "Claude writes verdict",
+      "retryOnFail": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": "VCuEeeiwX4CKXyqG",
+          "name": "Anthropic account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "34f527c5-9125-49ff-b088-aba3be16df49",
+              "name": "message",
+              "value": "={{ [ ($('Pulse check').first().json.hasTarget && ($json.content || []).find(b => b.type === 'text')?.text?.trim()) || $('Pulse check').first().json.fallbackVerdict, $('Pulse check').first().json.pulse, $('Sales forecast').first().json.forecast, $('Pulse check').first().json.weeklyReport ].filter(Boolean).join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2016,
+        144
+      ],
+      "id": "5214c8e7-1c9c-4c56-94ef-9377a8121acf",
+      "name": "Build Message"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/crm-opportunities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1312,
+        144
+      ],
+      "id": "5d39f393-fae4-457f-9abd-a7bbf3f77376",
+      "name": "Fetch opportunities",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/sales-orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "=days",
+              "value": "={{ $json.days_in || 7 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        144
+      ],
+      "id": "deb3fcb3-4c86-4341-9096-c681493ef254",
+      "name": "Fetch quarter orders",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sales forecast: possible sales from the CRM, kept apart from what is already sold.\n// Every number is worked out here. Claude does no maths.\nconst pulse = $('Pulse check').first().json;\nconst items = $input.all().map(i => i.json);\nconst crmFailed = items.some(i => i.error);\nconst deals = items.filter(d => d.stage);   // drops the empty item when the CRM has no deals\n\n// No target, or no CRM: pass the pulse check through, so the report still goes out\nif (!pulse.hasTarget || crmFailed) {\n  return [{ json: { ...pulse, forecast: crmFailed ? '**CRM forecast:** not available this week' : '' } }];\n}\n\nconst { goal, soldToDate, projected, daysLeft } = pulse.numbers;\nconst round = n => Math.round(n * 100) / 100;\nconst money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);\nconst pct = n => `${Math.round(n * 100)}%`;\nconst weightedValue = d => Number(d.amount) * Number(d.probability) / 100;\n\n// Closed Won deals are already in the orders data, so only open deals count\nconst open = deals.filter(d => !d.stage.startsWith('Closed'));\nconst thisQuarter = open.filter(d => d.daysToClose >= 0 && d.daysToClose <= daysLeft);\nconst openValue = round(thisQuarter.reduce((s, d) => s + Number(d.amount), 0));\nconst weighted = round(thisQuarter.reduce((s, d) => s + weightedValue(d), 0));\n\n// Two separate views of the quarter. Never add weighted deals to the projection:\n// the current pace already assumes future sales, so that would count them twice.\nconst soldPlusDeals = round(soldToDate + weighted);\nconst noDealYet = round(projected - soldPlusDeals);\n\n// Deals to check: close date has passed, or no activity for over 14 days\nconst overdue = open.filter(d => d.daysToClose < 0);\nconst quiet = thisQuarter.filter(d => d.daysSinceActivity > 14);\nconst checks = [\n  ...overdue.map(d => `${d.name} is ${-d.daysToClose} days past its close date (${d.ownerName})`),\n  ...quiet.map(d => `${d.name} has had no activity for ${d.daysSinceActivity} days (${d.ownerName})`),\n];\nconst biggest = [...thisQuarter].sort((a, b) => weightedValue(b) - weightedValue(a))[0];\n\nconst crmFacts = {\n  openDealsThisQuarter: thisQuarter.length,\n  openDealsValue: money(openValue),\n  weightedDealsValue: money(weighted),\n  soldPlusWeightedDeals: money(soldPlusDeals),\n  soldPlusWeightedDealsShareOfTarget: pct(soldPlusDeals / goal),\n  ...(noDealYet > 0 ? { paceForecastWithNoDealBehindIt: money(noDealYet) } : {}),\n  biggestDeal: biggest ? `${biggest.name}, ${money(biggest.amount)} at ${biggest.probability}%, owned by ${biggest.ownerName}` : 'none',\n  dealsToCheck: checks.length ? checks : 'none',\n};\n\nconst forecast = [\n  '**CRM forecast** (possible sales, not sold yet)',\n  `Open deals closing this quarter: ${thisQuarter.length}, worth ${money(openValue)} (${money(weighted)} weighted by chance of closing)`,\n  `Sold + weighted deals: ${money(soldPlusDeals)} (${pct(soldPlusDeals / goal)} of target)`,\n  noDealYet > 0 ? `Current pace assumes ${money(noDealYet)} more, with no CRM deal behind it yet` : '',\n  biggest ? `Biggest: ${crmFacts.biggestDeal}` : '',\n  checks.length ? `Check: ${checks.join('; ')}` : '',\n].filter(Boolean).join('\\n');\n\n// facts is what Claude sees: the pulse figures plus the CRM ones\nconst facts = JSON.stringify({ ...JSON.parse(pulse.facts), crm: crmFacts }, null, 2);\nreturn [{ json: { ...pulse, facts, forecast } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        144
+      ],
+      "id": "a3d8632f-058e-41db-b2d4-4b75d293a063",
+      "name": "Sales forecast"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetch Orders": {
+      "main": [
+        [
+          {
+            "node": "Processing?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Weekly Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remove booked rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing?": {
+      "main": [
+        [
+          {
+            "node": "Pick Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pick Fields": {
+      "main": [
+        [
+          {
+            "node": "Save processing orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday at 9 am": {
+      "main": [
+        [
+          {
+            "node": "Fetch Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Summary": {
+      "main": [
+        [
+          {
+            "node": "Get target",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get target": {
+      "main": [
+        [
+          {
+            "node": "Fetch quarter orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pulse check": {
+      "main": [
+        [
+          {
+            "node": "Fetch opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude writes verdict": {
+      "main": [
+        [
+          {
+            "node": "Build Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Message": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch quarter orders": {
+      "main": [
+        [
+          {
+            "node": "Pulse check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch opportunities": {
+      "main": [
+        [
+          {
+            "node": "Sales forecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales forecast": {
+      "main": [
+        [
+          {
+            "node": "Claude writes verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Toronto",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "S17ZACOrcif7VzgY"
+  },
+  "versionId": "dd1e791b-55b5-42dd-a3d5-5f56d18cbd99",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "ltEF0Qv42CW6cjfs",
+  "tags": []
+}
