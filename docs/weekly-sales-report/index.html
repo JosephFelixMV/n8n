@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will we hit the quarter? A product case study by Joe Felix</title>
+<meta name="description" content="A working prototype that tells sales managers every Monday if the team is on track, what's at risk and who to follow up with.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Will we hit the quarter? A product case study by Joe Felix">
+<meta property="og:description" content="A working prototype that tells sales managers every Monday if the team is on track, what's at risk and who to follow up with.">
+<meta property="og:url" content="https://josephfelixmv.github.io/n8n/weekly-sales-report/">
+<meta property="og:image" content="https://josephfelixmv.github.io/n8n/weekly-sales-report/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Head;src:url(head.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Body;src:url(body.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--ink:#16241f;--soft:#4d5d57;--green:#0f4a3c;--leaf:#5fa58c;--gold:#f0b429;--mist:#e9f0ee;--line:#c9d6d1;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 1.125rem/1.6 Body,system-ui,sans-serif}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:Head,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,4.75rem);font-weight:700;letter-spacing:-.025em;max-width:13ch}
+h2{font-size:clamp(1.7rem,3.6vw,2.3rem);font-weight:650;letter-spacing:-.015em}
+h3{font-size:1.2rem;font-weight:650;line-height:1.25}
+p{margin:0;max-width:66ch}
+a{color:var(--green);text-underline-offset:.2em}
+a:focus-visible,video:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{padding:4.5rem 0 3rem}
+header p.lead{font-size:1.35rem;line-height:1.5;margin-top:1.5rem;max-width:46ch}
+.by{max-width:none;margin-top:1.75rem;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;margin-top:1.5rem;align-items:center}
+.btn{background:var(--green);color:#fff;text-decoration:none;font-weight:600;padding:.7rem 1.25rem;border-radius:.3rem}
+.btn:hover{background:#0a372c}
+.quarter{background:var(--green);color:#fff;padding:3rem 0 3.25rem}
+.quarter p{color:#d5e5df;margin-top:.75rem}
+.scale{position:relative;margin:3.4rem 0 0}
+.bar{display:flex;height:4.5rem;background:#0a372c}
+.bar span{display:block;height:100%}
+.sold{width:56.8%;background:#fff}
+.deals{width:19.3%;background:var(--gold)}
+.pace{width:16.2%;background:repeating-linear-gradient(135deg,var(--leaf) 0 6px,transparent 6px 12px)}
+.now{position:absolute;left:61.5%;top:-1.9rem;bottom:-.6rem;border-left:2px solid #fff;padding-left:.5rem;font-size:.98rem;line-height:1.2;white-space:nowrap;mix-blend-mode:normal}
+.now::after{content:"";position:absolute;left:-2px;top:1.9rem;bottom:.6rem;border-left:2px solid var(--green)}
+.key{list-style:none;margin:2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem 1.5rem}
+.key li{line-height:1.35;color:#d5e5df}
+.key b{display:block;font:650 1.55rem/1.2 Head,sans-serif;color:#fff}
+.key i{display:inline-block;width:1.4rem;height:.8rem;margin-bottom:.5rem}
+section.s{padding:4rem 0 0}
+.two{display:grid;grid-template-columns:17rem 1fr;gap:1rem 3rem}
+.two>div>p+p{margin-top:1rem}
+video{display:block;width:100%;height:auto;margin-top:1.5rem;border:1px solid var(--line);background:#111}
+.cap{color:var(--soft);font-size:1rem;margin-top:.75rem}
+dl{margin:0}
+dt{font:650 1.2rem/1.3 Head,sans-serif}
+dd{margin:.35rem 0 1.75rem;max-width:62ch}
+dd:last-child{margin-bottom:0}
+.skills{background:var(--mist);margin-top:4rem;padding:3.5rem 0}
+table{border-collapse:collapse;width:100%;margin-top:1.5rem}
+th,td{text-align:left;vertical-align:top;padding:1rem 1.5rem 1rem 0;border-top:1px solid #b7c8c1}
+th{font:650 1.15rem/1.35 Head,sans-serif;width:17rem}
+footer{padding:3.5rem 0 4.5rem}
+footer p{margin-top:.75rem}
+@media(max-width:46rem){
+ header{padding:3rem 0 2.25rem}
+ .two{grid-template-columns:1fr}
+ .key{grid-template-columns:1fr 1fr}
+ .bar{height:3.5rem}
+ .now{padding-left:0;border-left:0}.now{transform:translateX(-50%)}.now::after{left:50%}
+ section.s{padding-top:3rem}
+ th,td{display:block;width:auto;padding-right:0}th{padding-bottom:0}td{border-top:0;padding-top:.35rem}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Will we hit the quarter?</h1>
+<p class="lead">Sales managers often find out too late. I built a working prototype that answers it every Monday: are we on track, what’s at risk, and who needs a follow-up.</p>
+<p class="by">A product case study by Joe Felix, Product Builder and Product Manager in Toronto</p>
+<div class="links"><a class="btn" href="#demo">Watch the 37-second demo</a><a href="https://github.com/JosephFelixMV/n8n/tree/main/exercises/Weekly%20Sales%20Report">See the full project on GitHub</a></div>
+</div></header>
+
+<div class="quarter"><div class="wrap">
+<h2>What a manager learns in one look</h2>
+<p>With sample data and a $100,000 target, the team is at risk. The pace looks close, but part of it has no real deal behind it.</p>
+<div class="scale" role="img" aria-label="Progress to a $100,000 target. $56,775 is sold. Open deals could add $19,300. The current pace assumes another $16,184 with no deal behind it. That leaves the team about $7,740 short. 62 percent of the quarter has passed.">
+<div class="now">62% of the quarter gone</div>
+<div class="bar"><span class="sold"></span><span class="deals"></span><span class="pace"></span></div>
+</div>
+<ul class="key">
+<li><i style="background:#fff"></i><b>$56,775</b>already sold</li>
+<li><i style="background:var(--gold)"></i><b>$19,300</b>likely from open deals</li>
+<li><i style="background:repeating-linear-gradient(135deg,var(--leaf) 0 4px,transparent 4px 8px)"></i><b>$16,184</b>expected at this pace, but with no deal yet</li>
+<li><i style="background:#0a372c"></i><b>$7,740</b>short of the target</li>
+</ul>
+</div></div>
+
+<main>
+<section class="s" id="demo"><div class="wrap">
+<h2>See it run</h2>
+<video controls muted playsinline preload="metadata" poster="poster.jpg" src="demo.mp4" aria-label="Demo: the workflow runs, collects orders and deals, then posts the finished report to Discord"></video>
+<p class="cap">The workflow collects the orders, target and open deals, works out the figures, and posts the report to a team chat. No sound. Recorded a day later than the figures above, so a few differ slightly.</p>
+</div></section>
+
+<section class="s"><div class="wrap two">
+<h2>How it started, and how it grew</h2>
+<div>
+<p>This began as a training exercise from n8n, the automation tool I used. The course has since been retired and its practice data no longer works, so I followed the <a href="https://github.com/n8n-io/n8n-docs/tree/3ca8c4043091a87c4d45982baa2067e9fca58862/docs/courses/level-one">archived tutorial</a> and rebuilt the missing pieces myself: sample data, a database and the connections between systems, all running on my own computer with Docker.</p>
+<p>The rebuilt version posted one line: how much was sold last week. It worked, but it didn’t help anyone decide what to do.</p>
+<p>So I went beyond the course and added more realistic situations in small steps. Each one answered the next question a manager would ask. What still needs attention? Will we reach the target? Are there real deals behind that forecast?</p>
+</div>
+</div></section>
+
+<section class="s"><div class="wrap two">
+<h2>Decisions I made</h2>
+<dl>
+<dt>Code does the maths, AI writes the summary</dt>
+<dd>AI can get sums wrong, so every number is calculated in code. Claude only turns the results into a short verdict and one action.</dd>
+<dt>Possible sales never count as sold</dt>
+<dd>Open deals appear separately, weighted by their chance of closing. Mixing them in would make the quarter look safer than it is.</dd>
+<dt>The report still arrives when something breaks</dt>
+<dd>If the AI or the deals system is down, a simpler version goes out. If the orders are missing, it stops and sends an alert, because a wrong report is worse than none.</dd>
+<dt>Check the AI’s words, not only its numbers</dt>
+<dd>In testing, Claude copied every figure correctly but blamed one person for the whole team’s delayed orders. The way I’d labelled the data was unclear, so I fixed that and tested again.</dd>
+</dl>
+</div></section>
+
+<div class="skills"><div class="wrap">
+<h2>What this project shows</h2>
+<table>
+<tr><th scope="row">Product thinking</th><td>Starting from a manager’s question, defining terms like “sold” and “at risk”, choosing what to leave out, and writing down the limits.</td></tr>
+<tr><th scope="row">Hands-on building</th><td>A working system with automated workflows (n8n), a database (Postgres), and connections between systems (APIs), all running in Docker.</td></tr>
+<tr><th scope="row">Practical use of AI</th><td>Giving AI a narrow job, checking its output, and planning for when it fails. I also used Claude as a coding partner to build this faster.</td></tr>
+<tr><th scope="row">Quality and testing</th><td>Testing quiet weeks, a missing target and failed systems, and checking the reported figures against the source data. I have a QA background.</td></tr>
+<tr><th scope="row">Knowing what not to build</th><td>In a real company, a sales platform would already cover parts of this. I’d build only the piece that joins sales, targets and deals into one answer.</td></tr>
+</table>
+</div></div>
+</main>
+
+<footer><div class="wrap">
+<h2>About me</h2>
+<p>I’m a product manager who likes to build. I have more than 10 years in streaming, digital media and B2B software.</p>
+<p><a href="https://www.linkedin.com/in/jfelixtoronto">Connect with me on LinkedIn</a> or <a href="https://github.com/JosephFelixMV/n8n/tree/main/exercises/Weekly%20Sales%20Report">read the full case study on GitHub</a>.</p>
+<p class="cap">This is a demonstration project with made-up data. No real customers or sales figures are shown.</p>
+</div></footer>
+</body>
+</html>
