@@ -2,9 +2,9 @@
 
 Every Monday at 9 AM (Toronto time), an n8n workflow pulls the last 7 days of sales orders from an API, saves orders still in processing to Postgres for the sales managers, and posts a report to Discord. The report opens with a short verdict written by Claude, then shows the quarter against its target, a forecast from open CRM deals, and the week's totals. If any run fails, a separate workflow posts an alert.
 
-![Demo: the workflow runs, the CRM deals load, and the finished report appears in Discord](demo.gif)
+![Demo: the workflow runs, and the finished report appears in Discord](demo.gif)
 
-*A live run, shortened. [Watch the 37-second version](demo.mp4), which also shows the target, the orders and the calculations. I recorded it a day after the screenshots, so some figures differ slightly: the report counts one more day of the quarter.*
+*A live run, shortened. [Watch the full 44-second version](demo.mp4), which also shows the target, orders, CRM deals and calculations. I recorded it a day after the screenshots, so some figures differ slightly: the report counts one more day of the quarter.*
 
 ## About this project
 
