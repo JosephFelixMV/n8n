@@ -22,6 +22,8 @@ Built by following n8n's tutorials and courses.
 | [Weather Buddy](<exercises/weather buddy/>) | An AI agent that chooses when to look up the weather, checked against its instructions |
 | [Weekly Sales Report](<exercises/Weekly Sales Report/>) | n8n's retired Level 1 course, rebuilt with my own mock database and APIs in Docker, then extended step by step: a quarterly target check, a CRM forecast, a verdict written by Claude, backups for when a source fails, and error alerts |
 
+**Weekly Sales Report case study:** [read it on the web](https://josephfelixmv.github.io/n8n/weekly-sales-report/), or see the [summary](<exercises/Weekly Sales Report/CASE-STUDY.md>) and [PDF](<exercises/Weekly Sales Report/case-study.pdf>).
+
 The Weekly Sales Report uses four workflows, all in its [workflows folder](<exercises/Weekly Sales Report/workflows/>). For a quick look at what it does, see its [demo in screenshots](<exercises/Weekly Sales Report/DEMO.md>).
 
 ## Run it locally

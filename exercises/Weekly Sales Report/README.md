@@ -2,6 +2,8 @@
 
 Every Monday at 9 AM (Toronto time), an n8n workflow pulls sales orders from an API twice: the last 7 days for the weekly totals and the review list, and every order since the quarter began for the quarter check. It saves orders still in processing to Postgres for the sales managers, adds open deals from a CRM API, and posts a report to Discord. The report opens with a short verdict written by Claude, then shows the quarter against its target, a forecast from open CRM deals, and the week's totals. If any run fails, a separate workflow posts an alert.
 
+> **Hiring manager or recruiter?** Start with the [case study](https://josephfelixmv.github.io/n8n/weekly-sales-report/), or its [short summary](CASE-STUDY.md) and [PDF](case-study.pdf). This README is the technical detail.
+
 ![Demo: the workflow runs, and the finished report appears in Discord](demo.gif)
 
 *A live run, shortened. [Watch the full 44-second version](demo.mp4), which also shows the target, orders, CRM deals and calculations. I recorded it a day after the screenshots, so some figures differ slightly: the report counts one more day of the quarter.*
@@ -59,6 +61,8 @@ Every quarter and forecast figure, with its formula, is in [CALCULATIONS.md](CAL
 - Won deals and orders have no shared ID, so the report assumes every won deal is already in the orders data.
 
 **What I'd explore next:** a booked date, to measure processing time; cancellation rates; and comparing past deal probabilities with real results.
+
+The [case study page](https://josephfelixmv.github.io/n8n/weekly-sales-report/) adds ideas beyond this prototype: the report as a chart or slide deck, breakdowns by region or team, and AI uses that draw on sales history, such as flagging customers who usually close late.
 
 ## Level-ups
 
