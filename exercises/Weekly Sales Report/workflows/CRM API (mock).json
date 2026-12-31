@@ -1,0 +1,106 @@
+{
+  "name": "CRM API (mock)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "crm-opportunities",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2f21480a-9b7c-41fa-be5d-034b2a9359e2",
+      "name": "Webhook",
+      "webhookId": "6bfc49a7-96ef-4b58-967e-55d0a98ca2c1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(json_agg(json_build_object(\n         'opportunityID',     opportunity_id,\n         'name',              name,\n         'ownerName',         owner_name,\n         'stage',             stage,\n         'amount',            amount,\n         'probability',       probability,\n         'closeDate',         close_date,\n         'daysToClose',       close_date - current_date,\n         'daysSinceActivity', current_date - last_activity_date\n       ) ORDER BY opportunity_id), '[]'::json) AS opportunities\nFROM opportunities;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8385d814-3b82-4d79-8c0d-ae50d2ed4388",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.opportunities) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "819dbafb-2936-473e-b1e3-2bae0764d3e7",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "S17ZACOrcif7VzgY",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f120dd2f-d262-4e50-a540-d1cb0a76dbf7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "1G3oUzk4rSFVWTHR",
+  "tags": []
+}

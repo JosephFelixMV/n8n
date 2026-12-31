@@ -1,0 +1,380 @@
+{
+  "name": "Sales Weekly Report (level 5, archive)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "http://localhost:5678/webhook/sales-orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9182063b-1767-45f0-9ef6-0747a4fe7163",
+      "name": "Fetch Orders",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tFFNHP6FcRNoAWYh",
+          "name": "Sales API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ccf94647-1561-405f-ad04-56d71fb04c88",
+              "leftValue": "={{ $json.orderStatus }}",
+              "rightValue": "processing",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4e75a63c-90d8-4158-b466-04e23283bf14",
+      "name": "Processing?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d89eba7b-3d97-4c86-ba1a-4d6ff4ab0cab",
+              "name": "order_id",
+              "value": "={{ $json.orderID }}",
+              "type": "number"
+            },
+            {
+              "id": "93a55798-3064-4ce4-ad0e-d718911f678c",
+              "name": "employee_name",
+              "value": "={{ $json.employeeName }}",
+              "type": "string"
+            },
+            {
+              "id": "3621a17d-aa2b-4481-aa27-eaac91bf239a",
+              "name": "order_price",
+              "value": "={{ $json.orderPrice }}",
+              "type": "number"
+            },
+            {
+              "id": "82cee18d-f5b8-4a22-b0c9-adfb5321f1ba",
+              "name": "synced_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "dce1fab2-daa6-4388-bf44-0964f1d6208d",
+      "name": "Pick Fields"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "processing_orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "order_id"
+          ],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employee_name",
+              "displayName": "employee_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "order_price",
+              "displayName": "order_price",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "synced_at",
+              "displayName": "synced_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "ddfe5bf1-f716-44c9-809f-3266a1c33118",
+      "name": "Save processing orders",
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.report }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        864,
+        112
+      ],
+      "id": "340f24f1-7810-4dcd-bfce-669542b12808",
+      "name": "Discord",
+      "webhookId": "2ee218f0-b093-4e9a-bac3-0f474381c3fc",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "YrgjU4OXNJLmC2Ye",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4e9ae2c7-59f3-4f12-9f37-6a87a514bfff",
+      "name": "Every Monday at 9 am"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        192
+      ],
+      "id": "f67101d1-4df1-46b5-b160-0fa700a9d1d5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs once with every order from the API (or one empty item in a week with no orders)\nconst orders = $input.all().map(item => item.json).filter(o => o.orderStatus);\n\nconst booked = orders.filter(o => o.orderStatus === 'booked');\nconst processing = orders.filter(o => o.orderStatus === 'processing');\n\nconst total = list => Math.round(list.reduce((sum, o) => sum + Number(o.orderPrice), 0) * 100) / 100;\nconst money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);\n\n// Top seller by booked value\nconst bySeller = {};\nfor (const o of booked) {\n  bySeller[o.employeeName] = (bySeller[o.employeeName] || 0) + Number(o.orderPrice);\n}\nconst [topName, topValue] = Object.entries(bySeller).sort((a, b) => b[1] - a[1])[0] || ['nobody yet', 0];\n\nconst bookedSum = total(booked);\nconst processingSum = total(processing);\n\nconst report = [\n  '**Weekly sales report** (last 7 days)',\n  `Booked: ${booked.length} orders, ${money(bookedSum)}`,\n  `Processing: ${processing.length} orders, ${money(processingSum)}`,\n  `Top seller: ${topName} (${money(topValue)})`,\n].join('\\n');\n\nreturn [{ json: {\n  bookedCount: booked.length, bookedSum,\n  processingCount: processing.length, processingSum,\n  topSeller: topName, topSellerValue: Math.round(topValue * 100) / 100,\n  report,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        128
+      ],
+      "id": "17ea10e2-c400-4fae-a9c9-4c73529c8248",
+      "name": "Weekly Summary"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM processing_orders p\nUSING orders o\nWHERE o.order_id = p.order_id\n  AND o.order_status = 'booked'\nRETURNING p.order_id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        672,
+        320
+      ],
+      "id": "c7a1a2e9-04f4-4c4e-8b5d-2648c8caf029",
+      "name": "Remove booked rows",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "vz6wUngvdPrbzcoW",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetch Orders": {
+      "main": [
+        [
+          {
+            "node": "Processing?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Weekly Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Remove booked rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processing?": {
+      "main": [
+        [
+          {
+            "node": "Pick Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Pick Fields": {
+      "main": [
+        [
+          {
+            "node": "Save processing orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday at 9 am": {
+      "main": [
+        [
+          {
+            "node": "Fetch Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Summary": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Toronto",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "S17ZACOrcif7VzgY"
+  },
+  "versionId": "d3048771-a2b2-4b8d-b268-7adf6b429d5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f925a6121e5b2f577411206734443e3118aaddd91129354b7ee2dce3d7c13e1d"
+  },
+  "nodeGroups": [],
+  "id": "ltEF0Qv42CW6cjfs",
+  "tags": []
+}

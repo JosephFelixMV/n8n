@@ -2,7 +2,7 @@
 -- Run AFTER setup.sql (and add-orders.sql if you use it). Safe to re-run.
 --
 -- Adds:
---   sales_targets  one "fiscal quarter" of 13 weeks that started 8 weeks ago, target $80,000
+--   sales_targets  one "fiscal quarter" of 13 weeks that started 8 weeks ago, target $100,000
 --   orders 3001+   86 older orders (14 to 56 days ago), so the quarter has history
 -- Dates are relative to today, like setup.sql, so the demo is always mid-quarter.
 -- After about 5 weeks the quarter ends and the pulse check has no target: re-run this file.
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS sales_targets (
 
 DELETE FROM sales_targets;
 INSERT INTO sales_targets (period_name, period_start, period_end, target)
-VALUES ('Fiscal Q (demo)', current_date - 55, current_date - 55 + 90, 80000);
+VALUES ('Fiscal Q (demo)', current_date - 55, current_date - 55 + 90, 100000);
 
 -- Older orders: 2 a day, from 14 to 56 days ago. The numbers are fixed (not random),
 -- so everyone gets the same report. About 1 in 8 is still "processing": these are

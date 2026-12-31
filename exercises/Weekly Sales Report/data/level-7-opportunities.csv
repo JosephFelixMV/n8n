@@ -1,0 +1,9 @@
+﻿opportunity_id,name,owner_name,stage,amount,probability,close_date,last_activity_date
+5001,Maple Clinics,Tom Okafor,Proposal/Price Quote,12000.00,75,2027-01-19,2026-12-27
+5002,Harbour Dental,Elena Rossi,Negotiation/Review,9000.00,90,2027-01-09,2026-12-28
+5003,Lakeside Gyms,Priya Shah,Needs Analysis,8000.00,20,2027-01-27,2026-12-09
+5004,York Foods,Marcus Lee,Qualification,6000.00,10,2027-01-29,2026-12-25
+5005,Northgate Hotels,Marcus Lee,Prospecting,15000.00,10,2027-02-28,2026-12-26
+5006,Riverside Vets,Priya Shah,Proposal/Price Quote,5000.00,75,2026-12-24,2026-12-11
+5007,Elm Street Cafe,Tom Okafor,Closed Won,2500.00,100,2026-12-18,2026-12-18
+5008,Parkdale Print,Elena Rossi,Closed Lost,4000.00,0,2026-12-21,2026-12-21
