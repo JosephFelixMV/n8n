@@ -1,6 +1,6 @@
 # Weekly Sales Report (n8n + Postgres + Discord)
 
-Every Monday at 9 AM (Toronto time), an n8n workflow pulls the last 7 days of sales orders from an API, saves orders still in processing to Postgres for the sales managers, and posts a report to Discord. The report opens with a short verdict written by Claude, then shows the quarter against its target, a forecast from open CRM deals, and the week's totals. If any run fails, a separate workflow posts an alert.
+Every Monday at 9 AM (Toronto time), an n8n workflow pulls sales orders from an API twice: the last 7 days for the weekly totals and the review list, and every order since the quarter began for the quarter check. It saves orders still in processing to Postgres for the sales managers, adds open deals from a CRM API, and posts a report to Discord. The report opens with a short verdict written by Claude, then shows the quarter against its target, a forecast from open CRM deals, and the week's totals. If any run fails, a separate workflow posts an alert.
 
 ![Demo: the workflow runs, and the finished report appears in Discord](demo.gif)
 
