@@ -55,6 +55,10 @@ video{display:block;width:100%;height:auto;margin-top:1.5rem;border:1px solid va
 h2+p.intro{margin-top:1rem}
 figure{margin:1.5rem 0 0}
 figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.from{display:block;margin-top:.5rem;color:var(--soft);font-size:1rem}
+.from b{font-weight:600;color:var(--ink)}
+.ideas{margin:.75rem 0 0;padding-left:1.2rem}
+.ideas li+li{margin-top:.5rem}
 dl{margin:0}
 dt{font:650 1.2rem/1.3 Head,sans-serif}
 dd{margin:.35rem 0 1.75rem;max-width:62ch}
@@ -124,9 +128,9 @@ footer p{margin-top:.75rem}
 </figure>
 <table>
 <tr><th scope="row">Sales Weekly Report</th><td>Runs every Monday at 9 AM. Pulls the orders, the quarterly target and the open deals, calculates every figure, and posts the report with Claude’s verdict to Discord.</td></tr>
-<tr><th scope="row">Sales Warehouse API</th><td>Stands in for a company’s order system. It serves orders from the database, and only to callers with the right key.</td></tr>
-<tr><th scope="row">CRM API</th><td>Stands in for a sales platform. It serves open deals with their value, stage and chance of closing.</td></tr>
-<tr><th scope="row">Sales Error Alert</th><td>Watches the other three. Any failed run posts an alert to Discord with a link to it, so a failure never goes unnoticed.</td></tr>
+<tr><th scope="row">Sales Warehouse API</th><td>Stands in for a company’s order system. It serves orders from the database, and only to callers with the right key.<span class="from">Called by two steps in the weekly report: <b>Fetch Orders</b> (last 7 days) and <b>Fetch quarter orders</b> (since the quarter began).</span></td></tr>
+<tr><th scope="row">CRM API</th><td>Stands in for a sales platform. It serves open deals with their value, stage and chance of closing.<span class="from">Called by one step in the weekly report: <b>Fetch opportunities</b>.</span></td></tr>
+<tr><th scope="row">Sales Error Alert</th><td>Watches the other three. Any failed run posts an alert to Discord with a link to it, so a failure never goes unnoticed.<span class="from">Not a step in the report: each of the other three workflows names it as its error workflow in its settings.</span></td></tr>
 </table>
 </div></section>
 
@@ -159,6 +163,16 @@ footer p{margin-top:.75rem}
 <tr><th scope="row">Quality and testing</th><td>Testing quiet weeks, a missing target and failed systems, and checking the reported figures against the source data. I have a QA background.</td></tr>
 <tr><th scope="row">Knowing what not to build</th><td>In a real company, a sales platform would already cover parts of this. I’d build only the piece that joins sales, targets and deals into one answer.</td></tr>
 <tr><th scope="row">What I’d add next</th><td>Today the report is a text message in Discord. Claude could turn the same results into a chart or a short slide deck, so leadership can take it in at a glance. I left this out to keep AI usage costs low for a demonstration project.</td></tr>
+<tr><th scope="row">Other reports from the same setup</th><td>The same workflows could break the numbers down by region, team, product line or customer type, once orders carry those fields. Each manager would get their own slice of the quarter, and leadership the roll-up.</td></tr>
+<tr><th scope="row">Deeper insights with AI</th><td>Ideas I haven’t built, each using sales history. Code would still work out the figures, and AI would explain them and suggest what to do.
+<ul class="ideas">
+<li><b>Customers who usually close late.</b> Flag accounts whose orders have slipped in past quarters, so reps reach out earlier.</li>
+<li><b>Deals that look like past losses.</b> Compare open deals with ones that were won and lost before, such as long silences or a stage that drags, and warn early.</li>
+<li><b>Fairer forecasts.</b> Check past forecasts against what really closed, and adjust the chance of closing by rep and stage.</li>
+<li><b>A to-do list for each rep.</b> Rank follow-ups by value and likelihood, so each rep knows which three calls matter most this week.</li>
+<li><b>Why a week dipped.</b> When the numbers drop, explain which region, product or customer drove it.</li>
+<li><b>Questions in plain English.</b> Managers ask in Discord, such as “which team is furthest behind?”, and an AI agent answers from the database.</li>
+</ul></td></tr>
 </table>
 </div></div>
 </main>
