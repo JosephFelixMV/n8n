@@ -52,6 +52,9 @@ section.s{padding:4rem 0 0}
 .two>div>p+p{margin-top:1rem}
 video{display:block;width:100%;height:auto;margin-top:1.5rem;border:1px solid var(--line);background:#111}
 .cap{color:var(--soft);font-size:1rem;margin-top:.75rem}
+h2+p.intro{margin-top:1rem}
+figure{margin:1.5rem 0 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 dl{margin:0}
 dt{font:650 1.2rem/1.3 Head,sans-serif}
 dd{margin:.35rem 0 1.75rem;max-width:62ch}
@@ -110,6 +113,21 @@ footer p{margin-top:.75rem}
 <p>The rebuilt version posted one line: how much was sold last week. It worked, but it didn’t help anyone decide what to do.</p>
 <p>So I went beyond the course and added more realistic situations in small steps. Each one answered the next question a manager would ask. What still needs attention? Will we reach the target? Are there real deals behind that forecast?</p>
 </div>
+</div></section>
+
+<section class="s"><div class="wrap">
+<h2>How it’s built</h2>
+<p class="intro">Four connected workflows in n8n do the work. All four are in the <a href="https://github.com/JosephFelixMV/n8n/tree/main/exercises/Weekly%20Sales%20Report/workflows">GitHub repo</a>, ready to import.</p>
+<figure>
+<a href="canvas.png"><img src="canvas.png" width="1540" height="400" loading="lazy" alt="The Sales Weekly Report workflow in n8n. A Monday schedule fetches orders, which feed three branches: one saves orders still in processing, one builds the report through a target lookup, quarter orders, the pulse check, open deals, the forecast, Claude's verdict and a Discord message, and one removes orders that have since been booked."></a>
+<figcaption class="cap">The main report workflow. Top: saves orders still in progress to a review list. Middle: gathers the target, the quarter’s orders and open deals, calculates the figures, asks Claude for a verdict and posts to Discord. Bottom: clears orders that have since closed. Select the image to see it full size.</figcaption>
+</figure>
+<table>
+<tr><th scope="row">Sales Weekly Report</th><td>Runs every Monday at 9 AM. Pulls the orders, the quarterly target and the open deals, calculates every figure, and posts the report with Claude’s verdict to Discord.</td></tr>
+<tr><th scope="row">Sales Warehouse API</th><td>Stands in for a company’s order system. It serves orders from the database, and only to callers with the right key.</td></tr>
+<tr><th scope="row">CRM API</th><td>Stands in for a sales platform. It serves open deals with their value, stage and chance of closing.</td></tr>
+<tr><th scope="row">Sales Error Alert</th><td>Watches the other three. Any failed run posts an alert to Discord with a link to it, so a failure never goes unnoticed.</td></tr>
+</table>
 </div></section>
 
 <section class="s"><div class="wrap two">
